@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post-Déni : Mon pas à pas</title>
+    <style>
+        :root { --vital: #d9534f; --essentiel: #8d5b4c; --bg: #fdf8f5; --text: #333; --blue: #4285F4; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; color: var(--text); overflow: hidden; }
+        
+        /* NAVIGATION */
+        .tabs-nav { position: absolute; top: 0; left: 0; right: 350px; background: #fff; display: flex; border-bottom: 2px solid #ddd; z-index: 1000; }
+        .tab-btn { flex: 1; padding: 20px; border: none; background: none; font-weight: bold; cursor: pointer; color: #777; transition: 0.3s; font-size: 1.1em; }
+        .tab-btn.active { color: var(--essentiel); border-bottom: 4px solid var(--essentiel); background: #fffaf8; }
+
+        .main-content { flex: 1; padding: 100px 40px 40px 40px; overflow-y: auto; padding-bottom: 120px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* CARDS & UI */
+        .card { background: white; border-radius: 12px; padding: 25px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-left: 6px solid #ccc; }
+        .card.vital { border-left-color: var(--vital); }
+        .section-title { font-size: 1.6em; font-weight: bold; margin: 30px 0 15px 0; color: #444; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .badge-vital { color: var(--vital); border: 2px solid var(--vital); padding: 3px 12px; border-radius: 20px; font-size: 0.6em; margin-left: 10px; vertical-align: middle; }
+        
+        .deadline-alert { background: #fff5f5; color: #c9302c; padding: 20px; border-radius: 10px; font-weight: bold; margin-bottom: 25px; border: 1px solid #ebccd1; font-size: 1.2em; }
+        
+        /* VIDEOS */
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 15px; }
+        .video-container { border-radius: 10px; overflow: hidden; border: 1px solid #ddd; background: #fff; transition: 0.3s; }
+        .video-container:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .video-container img { width: 100%; display: block; }
+        .video-container p { text-align: center; padding: 12px; margin: 0; font-weight: bold; font-size: 0.9em; }
+
+        /* MAP */
+        .map-container { width: 100%; height: 450px; background: #eee; border-radius: 20px; position: relative; margin-bottom: 30px; border: 2px solid #ddd; overflow: hidden; }
+        #google-map-iframe { width: 100%; height: 100%; border: 0; filter: grayscale(0.1); }
+
+        .filter-bar { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-btn { padding: 10px 20px; border-radius: 25px; border: 1px solid #ddd; background: white; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .filter-btn.active { background: var(--essentiel); color: white; border-color: var(--essentiel); }
+
+        .utilite-box { background: #f8f9fa; padding: 15px; border-radius: 8px; font-size: 0.95em; border-left: 4px solid var(--essentiel); margin: 10px 0; }
+        .place-card { cursor: pointer; transition: 0.2s; }
+        .place-card:hover { border-left-width: 10px; background: #fffaf8; }
+
+        /* SIDEBAR */
+        .sidebar { width: 350px; background: white; border-left: 2px solid #eee; padding: 40px 30px; overflow-y: auto; }
+        .sidebar h2 { font-size: 1.3em; color: var(--essentiel); border-bottom: 3px solid var(--bg); padding-bottom: 12px; margin-bottom: 25px; }
+        .check-item { margin: 18px 0; display: flex; align-items: center; font-size: 1.05em; }
+        .check-item input { width: 20px; height: 20px; margin-right: 15px; }
+        .done { text-decoration: line-through; color: #bbb; }
+
+        .emergency-bar { position: fixed; bottom: 0; left: 0; right: 350px; background: #333; color: white; padding: 25px 50px; display: flex; justify-content: space-between; align-items: center; z-index: 2000; }
+        .btn-call { background: var(--vital); color: white; padding: 15px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; }
+
+        .template-box { background: #eef2f7; padding: 15px; border-radius: 8px; font-size: 0.9em; margin-top: 10px; border-left: 4px solid #337ab7; white-space: pre-wrap; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+    <nav class="tabs-nav">
+        <button class="tab-btn active" onclick="openTab('liste-tab', this)">1. Checklist & Vidéos</button>
+        <button class="tab-btn" onclick="openTab('plan-tab', this)">2. Plan Grenoble</button>
+    </nav>
+
+    <div class="main-content">
+        
+        <div id="liste-tab" class="tab-content active">
+            <h1>Mon accompagnement immédiat</h1>
+            
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px;">
+                <p style="margin-top:0;"><b>Étape 0 :</b> Entrez les infos pour personnaliser vos dates limites.</p>
+                <input type="text" id="cityInput" placeholder="Ville de naissance" style="padding:12px; border:1px solid #ddd; border-radius:8px; width:200px;">
+                <input type="date" id="birthDate" style="padding:12px; border:1px solid #ddd; border-radius:8px; margin-left:10px;">
+                <button onclick="generer()" style="padding:12px 25px; background:var(--essentiel); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; margin-left:10px;">Valider</button>
+            </div>
+
+            <div id="results" style="display:none;">
+                <div id="dateWarning" class="deadline-alert"></div>
+
+                <div class="section-title">ADMINISTRATIF <span class="badge-vital">VITAL</span></div>
+                <div class="video-grid">
+                    <div class="card vital">
+                        <h3>Mairie : Déclarer bébé</h3>
+                        <p>Action : Déclarer la naissance sous 5 jours.</p>
+                        <p>Lieu : <span id="mairieA">...</span></p>
+                        <div class="video-container">
+                            <a href="https://www.youtube.com/watch?v=9_zTn_qaEy8" target="_blank">
+                                <img src="https://img.youtube.com/vi/9_zTn_qaEy8/hqdefault.jpg">
+                                <p>Tuto : Déclaration de naissance</p>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card vital">
+                        <h3>CPAM : Carte Vitale</h3>
+                        <p>Rattachement du bébé sur votre carte vitale.</p>
+                        <div class="video-container">
+                            <a href="https://www.youtube.com/watch?v=CkNVCLUUpLQ" target="_blank">
+                                <img src="https://img.youtube.com/vi/CkNVCLUUpLQ/hqdefault.jpg">
+                                <p>Tuto : Rattachement Ameli</p>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card vital">
+                        <h3>Mutuelle : Complémentaire</h3>
+                        <p>Informer votre mutuelle pour la prise en charge à 100%.</p>
+                        <div class="utilite-box">Pensez à appeler votre mutuelle, ils offrent souvent une prime de naissance !</div>
+                    </div>
+                    <div class="card vital">
+                        <h3>CAF : Les Aides</h3>
+                        <p>Prime de naissance et allocations familiales.</p>
+                        <div class="video-container">
+                            <a href="https://www.youtube.com/watch?v=Vzhc9JEv76s" target="_blank">
+                                <img src="https://img.youtube.com/vi/Vzhc9JEv76s/hqdefault.jpg">
+                                <p>Tuto : Déclaration CAF</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">SOINS DU QUOTIDIEN</div>
+                <div class="video-grid">
+                    <div class="card">
+                        <h3>Nourrir Bébé</h3>
+                        <div class="video-container">
+                            <a href="https://www.youtube.com/watch?v=zSZodSPliVE" target="_blank">
+                                <img src="https://img.youtube.com/vi/zSZodSPliVE/hqdefault.jpg">
+                                <p>🍼 Préparer un biberon</p>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Hygiène du bébé</h3>
+                        <div class="video-container">
+                            <a href="https://www.youtube.com/watch?v=zbtQtHN8o7Q" target="_blank">
+                                <img src="https://img.youtube.com/vi/zbtQtHN8o7Q/hqdefault.jpg">
+                                <p>🛁 Tuto : Soins et change</p>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Sommeil bébé</h3>
+                        <div class="video-container">
+                            <a href="https://www.youtube.com/watch?v=Iwo3eq8R1co" target="_blank">
+                                <img src="https://img.youtube.com/vi/Iwo3eq8R1co/hqdefault.jpg">
+                                <p>🛏️ Prévenir la mort subite</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">COMMUNICATION</div>
+                <div class="card">
+                    <h3>Informer mon employeur</h3>
+                    <p>Copiez ce texte pour l'envoyer par mail :</p>
+                    <div class="template-box" id="tplMsg"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="plan-tab" class="tab-content">
+            <h1>Ressources à Grenoble (38)</h1>
+            <div class="map-container">
+                <iframe id="google-map-iframe" src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d11219.866440819584!2d5.716949214710186!3d45.186675317789395!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1surgence%20bebe%20grenoble!5e0!3m2!1sfr!2sfr!4v1709568000000" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="updateMap('all', this)">📍 Tout voir</button>
+                <button class="filter-btn" onclick="updateMap('urgence', this)">🚑 Urgences & Santé</button>
+                <button class="filter-btn" onclick="updateMap('ecoute', this)">⚖️ Soutien & Écoute</button>
+                <button class="filter-btn" onclick="updateMap('matos', this)">📦 Aide Matérielle</button>
+            </div>
+            <div id="places-container">
+                <div class="card place-card" data-cat="urgence" onclick="focusOnMap('urgence')">
+                    <h3>CHU Couple Enfant</h3>
+                    <div class="utilite-box"><b>Urgences pédiatriques</b> et maternité ouvertes 24h/24.</div>
+                    <p>📍 La Tronche, Avenue du Maquis du Grésivaudan.</p>
+                </div>
+                <div class="card place-card" data-cat="urgence" onclick="focusOnMap('pharmacie')">
+                    <h3>Pharmacie de Garde (Grande Pharmacie)</h3>
+                    <div class="utilite-box">Ouverte <b>24h/24</b> pour lait infantile ou médicaments.</div>
+                    <p>📍 7 Place de la Porte de France, Grenoble.</p>
+                </div>
+                <div class="card place-card" data-cat="urgence" onclick="focusOnMap('pmi')">
+                    <h3>PMI Grenoble (Protection Maternelle)</h3>
+                    <div class="utilite-box">Consultations gratuites et <b>pesée de bébé</b> sans RDV.</div>
+                    <p>📍 32 Rue de New-York, Grenoble.</p>
+                </div>
+                <div class="card place-card" data-cat="ecoute" onclick="focusOnMap('ecoute')">
+                    <h3>Maison des Familles</h3>
+                    <div class="utilite-box">Lieu d'écoute chaleureux pour parler <b>sans jugement</b>.</div>
+                    <p>📍 50 Rue de l'Abbaye, Grenoble.</p>
+                </div>
+                <div class="card place-card" data-cat="matos" onclick="focusOnMap('matos')">
+                    <h3>Restos Bébé du Cœur</h3>
+                    <div class="utilite-box">Distribution urgente de <b>couches, lait et vêtements</b>.</div>
+                    <p>📍 13 Rue Dr Mazet, Grenoble.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h2>MA PROGRESSION</h2>
+        <div class="check-item"><input type="checkbox" onchange="chk(this)"> Mairie (Acte naissance)</div>
+        <div class="check-item"><input type="checkbox" onchange="chk(this)"> Sécurité Sociale</div>
+        <div class="check-item"><input type="checkbox" onchange="chk(this)"> Mutuelle</div>
+        <div class="check-item"><input type="checkbox" onchange="chk(this)"> Déclaration CAF</div>
+        <div style="margin-top:40px; border-top:2px solid #eee; padding-top:20px;">
+            <h3>SAC DE DÉPANNAGE</h3>
+            <div class="check-item"><input type="checkbox"> Couches T1</div>
+            <div class="check-item"><input type="checkbox"> Lait 1er âge</div>
+            <div class="check-item"><input type="checkbox"> 2 Biberons</div>
+            <div class="check-item"><input type="checkbox"> Bodies & Pyjamas</div>
+        </div>
+    </div>
+
+    <div class="emergency-bar">
+        <span><b>Besoin d'aide ?</b> Ne restez pas seule.</span>
+        <a href="tel:0144730127" class="btn-call">📞 Maman Blues</a>
+    </div>
+
+    <script>
+        const mapIframe = document.getElementById('google-map-iframe');
+        const locations = {
+            all: "https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d11219.866440819584!2d5.716949214710186!3d45.186675317789395!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1surgence%20bebe%20grenoble!5e0!3m2!1sfr!2sfr!4v1709568000000",
+            urgence: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2811.5323564947934!2d5.743845076629994!3d45.19655765126867!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478af4625b1357c3%3A0xc493407f0df82760!2sH%C3%B4pital%20Couple%20Enfant!5e0!3m2!1sfr!2sfr!4v1709568100000",
+            pharmacie: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2811.458939311029!2d5.718610776630074!3d45.19803975116999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478af489c9381b1d%3A0x633d74826b52a44e!2sGrande%20Pharmacie%20de%20la%20Porte%20de%20France!5e0!3m2!1sfr!2sfr!4v1709568200000",
+            pmi: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2811.9686036111197!2d5.708849676629532!3d45.18775435185442!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478af47775960001%3A0xd64d78816c74d896!2sPMI%20Grenoble%20New%20York!5e0!3m2!1sfr!2sfr!4v1709568300000",
+            ecoute: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2812.3968600868735!2d5.733519876629107!3d45.17911045243171!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478af4f2165039f7%3A0xe781977758763567!2sMaison%20des%20Familles%20de%20Grenoble!5e0!3m2!1sfr!2sfr!4v1709568400000",
+            matos: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2811.7229712079495!2d5.725208576629826!3d45.19272335152504!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478af48f6c5e7305%3A0x6779435b80054794!2sRestos%20du%20Coeur%20Is%C3%A8re!5e0!3m2!1sfr!2sfr!4v1709568500000"
+        };
+
+        function openTab(tabId, element) {
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(tabId).classList.add("active");
+            element.classList.add("active");
+        }
+
+        function updateMap(cat, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            if(locations[cat]) mapIframe.src = locations[cat];
+            document.querySelectorAll('.place-card').forEach(card => {
+                card.style.display = (cat === 'all' || card.getAttribute('data-cat') === cat) ? 'block' : 'none';
+            });
+        }
+
+        function focusOnMap(cat) {
+            if(locations[cat]) {
+                mapIframe.src = locations[cat];
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function generer() {
+            const v = document.getElementById('cityInput').value;
+            const d = document.getElementById('birthDate').value;
+            if(!v || !d) return alert("Veuillez remplir la ville et la date.");
+            const b = new Date(d);
+            const l = new Date(b);
+            l.setDate(b.getDate() + 5);
+            document.getElementById('dateWarning').innerText = "📍 DÉCLARATION MAIRIE : Date limite le " + l.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+            document.getElementById('mairieA').innerText = "Mairie de " + v;
+            document.getElementById('tplMsg').innerText = "Bonjour, je vous informe de la naissance de mon enfant le " + b.toLocaleDateString('fr-FR') + ". Je vous ferai parvenir l'acte de naissance rapidement.";
+            document.getElementById('results').style.display = 'block';
+        }
+        function chk(c) { c.parentElement.classList.toggle('done', c.checked); }
+    </script>
+</body>
+</html>
